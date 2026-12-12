@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 悬赏任务墙 · BountyTaskWall
 
-## Getting Started
+一个公共任务发布平台：网友用 **GitHub 账号一键登录** 或 **手机号验证码登录**，即可发布任务、写清细节和奖金，其他人报名认领。
 
-First, run the development server:
+## 功能特性
+
+- 🔐 **双登录方式**
+  - GitHub OAuth 一键登录（登录即注册，同步头像与用户名）
+  - 手机号验证码登录（手机号即账号，无需注册，首次登录自动建号）
+- 📝 **发布任务**：标题、细节说明、奖金金额（CNY/USD/USDT）、可选截止日期
+- 🙋 **报名认领**：附接单说明；发布者可选定接单人、标记完成、关闭/重开任务
+- 🏷️ **任务大厅**：按状态筛选（招募中/进行中/已完成），展示奖金、报名数、在途奖金总额
+- 💰 **奖金仅展示**：平台只做信息撮合，资金由双方线下自行结算，无支付合规负担
+
+## 技术栈
+
+- [Next.js 16](https://nextjs.org)（App Router + Server Actions）
+- [Auth.js v5](https://authjs.dev)（GitHub + Credentials 双 Provider，JWT 会话）
+- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)（本地 SQLite 存储）
+- [Tailwind CSS 4](https://tailwindcss.com)
+
+## 本地运行
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # 填入自己的 GitHub OAuth App 凭据
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 配置 GitHub 登录
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. 打开 https://github.com/settings/applications/new 创建 OAuth App
+2. Homepage URL 填 `http://localhost:3000`
+3. Authorization callback URL 填 `http://localhost:3000/api/auth/callback/github`
+4. 将 Client ID / Secret 写入 `.env.local` 的 `GITHUB_ID` / `GITHUB_SECRET`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 手机验证码
 
-## Learn More
+- **开发模式**（默认）：不配置短信服务时，验证码直接显示在登录页，方便本地测试
+- **生产模式**：在 `.env.local` 配置阿里云短信密钥后真实下发
+  ```
+  ALIYUN_ACCESS_KEY_ID=...
+  ALIYUN_ACCESS_KEY_SECRET=...
+  ALIYUN_SMS_SIGN_NAME=...
+  ALIYUN_SMS_TEMPLATE_CODE=...
+  ```
 
-To learn more about Next.js, take a look at the following resources:
+## 目录结构
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+├── auth.ts                  # Auth.js 配置（GitHub + 手机验证码）
+├── lib/
+│   ├── db.ts                # SQLite 建表与连接
+│   ├── sms.ts               # 短信发送抽象（开发/阿里云）
+│   └── format.ts            # 展示辅助（货币/状态/手机号脱敏）
+├── app/
+│   ├── page.tsx             # 任务大厅
+│   ├── login/               # 登录页（双方式）
+│   ├── tasks/new/           # 发布任务
+│   ├── tasks/[id]/          # 任务详情 + 报名认领
+│   ├── actions.ts           # 服务端操作
+│   └── api/auth/            # Auth.js 路由
+└── components/              # Header / TaskCard / PhoneLoginForm
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 安全说明
 
-## Deploy on Vercel
+- 验证码 5 分钟有效、一次性使用、60 秒发送频控、错误 5 次自动作废
+- 手机号在页面展示时自动脱敏（`138****8000`）
+- 平台不托管资金，谨防诈骗，交易风险由用户自行承担
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
