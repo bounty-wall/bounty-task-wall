@@ -78,7 +78,7 @@ export default function PhoneLoginForm() {
           onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
           placeholder="请输入 11 位手机号"
           inputMode="numeric"
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+          className="field"
         />
         {step === "phone" && (
           <button
@@ -100,7 +100,7 @@ export default function PhoneLoginForm() {
               placeholder="6 位验证码"
               inputMode="numeric"
               maxLength={6}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              className="field"
             />
             <button
               type="button"

@@ -34,7 +34,7 @@ export default async function NewTaskPage({
             required
             maxLength={120}
             placeholder="例如：帮我修复一个 React 项目的 hydration 报错"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            className="field"
           />
         </div>
 
@@ -45,7 +45,7 @@ export default async function NewTaskPage({
             required
             rows={8}
             placeholder={"背景、需求、交付物、验收标准、参考资料……\n支持换行书写，越详细越好。"}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm leading-relaxed outline-none focus:border-emerald-500"
+            className="field leading-relaxed"
           />
         </div>
 
@@ -60,11 +60,11 @@ export default async function NewTaskPage({
                 step="0.01"
                 required
                 placeholder="500"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="field"
               />
               <select
                 name="currency"
-                className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-2 text-sm outline-none focus:border-emerald-500"
+                className="field w-auto"
               >
                 <option value="CNY">CNY ¥</option>
                 <option value="USD">USD $</option>
@@ -77,7 +77,7 @@ export default async function NewTaskPage({
             <input
               name="deadline"
               type="date"
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-emerald-500 [color-scheme:dark]"
+              className="field"
             />
           </div>
         </div>

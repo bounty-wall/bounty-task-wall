@@ -138,7 +138,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
               name="message"
               rows={3}
               placeholder="说说你为什么能完成这个任务、类似经验、预计交付时间…"
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              className="field"
             />
             <button className="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">
               我要报名
