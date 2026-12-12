@@ -59,11 +59,20 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
             <h1 className="mt-2 text-2xl font-bold">{task.title}</h1>
           </div>
           <div className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center">
-            <div className="text-2xl font-bold text-emerald-400">
-              {CURRENCY_SYMBOL[task.reward_currency] ?? ""}
-              {task.reward_amount}
-            </div>
-            <div className="text-xs text-emerald-500/80">任务奖金 · {task.reward_currency}</div>
+            {task.reward_amount > 0 ? (
+              <>
+                <div className="text-2xl font-bold text-emerald-400">
+                  {CURRENCY_SYMBOL[task.reward_currency] ?? ""}
+                  {task.reward_amount}
+                </div>
+                <div className="text-xs text-emerald-500/80">任务奖金 · {task.reward_currency}</div>
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-sky-400">🙌</div>
+                <div className="text-xs text-sky-400/80">志愿共建 · 用爱发电</div>
+              </>
+            )}
           </div>
         </div>
 

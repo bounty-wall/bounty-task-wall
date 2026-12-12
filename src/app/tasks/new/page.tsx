@@ -22,7 +22,7 @@ export default async function NewTaskPage({
       </p>
       {error && (
         <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400">
-          请填写任务标题，并设置一个大于 0 的奖金金额。
+          请填写任务标题，奖金需为不小于 0 的数字。
         </div>
       )}
 
@@ -51,15 +51,14 @@ export default async function NewTaskPage({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium">任务奖金 *</label>
+            <label className="mb-1.5 block text-sm font-medium">任务奖金（留空或 0 = 志愿共建）</label>
             <div className="flex gap-2">
               <input
                 name="reward"
                 type="number"
-                min="1"
+                min="0"
                 step="0.01"
-                required
-                placeholder="500"
+                placeholder="0"
                 className="field"
               />
               <select

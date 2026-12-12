@@ -13,11 +13,20 @@ export default function TaskCard({ task, applicants }: { task: Task; applicants:
           <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{task.description}</p>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-lg font-bold text-emerald-400">
-            {CURRENCY_SYMBOL[task.reward_currency] ?? ""}
-            {task.reward_amount}
-          </div>
-          <div className="text-xs text-zinc-500">悬赏奖金</div>
+          {task.reward_amount > 0 ? (
+            <>
+              <div className="text-lg font-bold text-emerald-400">
+                {CURRENCY_SYMBOL[task.reward_currency] ?? ""}
+                {task.reward_amount}
+              </div>
+              <div className="text-xs text-zinc-500">悬赏奖金</div>
+            </>
+          ) : (
+            <>
+              <div className="text-lg font-bold text-sky-400">🙌 志愿</div>
+              <div className="text-xs text-zinc-500">用爱共建</div>
+            </>
+          )}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-zinc-500">

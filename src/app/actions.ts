@@ -47,11 +47,11 @@ export async function createTask(formData: FormData) {
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const amount = Number(formData.get("reward") ?? "");
+  const amount = Number(formData.get("reward") || 0);
   const currency = String(formData.get("currency") ?? "CNY");
   const deadline = String(formData.get("deadline") ?? "").trim() || null;
 
-  if (!title || !Number.isFinite(amount) || amount <= 0) {
+  if (!title || !Number.isFinite(amount) || amount < 0) {
     redirect("/tasks/new?error=1");
   }
 
