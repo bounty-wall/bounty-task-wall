@@ -10,6 +10,7 @@ export interface Task {
   accepted_login: string | null;
   created_at: string;
   avatar_url: string | null;
+  applicants?: number;
 }
 
 export interface Application {

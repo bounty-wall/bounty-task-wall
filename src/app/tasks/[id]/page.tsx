@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import db from "@/lib/db";
+import { dbAll, dbGet } from "@/lib/db";
 import { auth } from "@/auth";
 import { acceptApplication, applyTask, setTaskStatus } from "@/app/actions";
 import { type Task, type Application, CURRENCY_SYMBOL, STATUS_LABEL, displayName, profileUrl } from "@/lib/format";
@@ -11,21 +11,19 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const session = await auth();
 
-  const task = db
-    .prepare(
-      `SELECT t.*, u.avatar_url FROM tasks t
-       LEFT JOIN users u ON u.login = t.author_login WHERE t.id = ?`
-    )
-    .get(Number(id)) as Task | undefined;
+  const task = await dbGet<Task>(
+    `SELECT t.*, u.avatar_url FROM tasks t
+     LEFT JOIN users u ON u.login = t.author_login WHERE t.id = ?`,
+    [Number(id)]
+  );
   if (!task) notFound();
 
-  const applications = db
-    .prepare(
-      `SELECT a.*, u.avatar_url FROM applications a
-       LEFT JOIN users u ON u.login = a.applicant_login
-       WHERE a.task_id = ? ORDER BY a.created_at DESC`
-    )
-    .all(task.id) as Application[];
+  const applications = await dbAll<Application>(
+    `SELECT a.*, u.avatar_url FROM applications a
+     LEFT JOIN users u ON u.login = a.applicant_login
+     WHERE a.task_id = ? ORDER BY a.created_at DESC`,
+    [task.id]
+  );
 
   const isAuthor = session?.user?.login === task.author_login;
   const myApplication = applications.find((a) => a.applicant_login === session?.user?.login);

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth, signIn, signOut } from "@/auth";
-import db from "@/lib/db";
+import { dbGet, dbRun } from "@/lib/db";
 import { sendSmsCode, isSmsDevMode } from "@/lib/sms";
 
 export async function gitHubSignIn() {
@@ -19,19 +19,21 @@ export async function requestSmsCode(
 ): Promise<{ ok: boolean; error?: string; devCode?: string }> {
   if (!/^1[3-9]\d{9}$/.test(phone)) return { ok: false, error: "请输入正确的 11 位手机号" };
 
-  const row = db
-    .prepare("SELECT sent_at FROM sms_codes WHERE phone = ?")
-    .get(phone) as { sent_at: number } | undefined;
+  const row = await dbGet<{ sent_at: number }>(
+    "SELECT sent_at FROM sms_codes WHERE phone = ?",
+    [phone]
+  );
   if (row && Date.now() - row.sent_at < 60_000) {
     return { ok: false, error: "发送太频繁，请 60 秒后再试" };
   }
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  db.prepare(
+  await dbRun(
     `INSERT INTO sms_codes (phone, code, expires_at, sent_at)
      VALUES (?, ?, ?, ?)
-     ON CONFLICT(phone) DO UPDATE SET code=excluded.code, expires_at=excluded.expires_at, sent_at=excluded.sent_at, attempts=0`
-  ).run(phone, code, Date.now() + 5 * 60_000, Date.now());
+     ON CONFLICT(phone) DO UPDATE SET code=excluded.code, expires_at=excluded.expires_at, sent_at=excluded.sent_at, attempts=0`,
+    [phone, code, Date.now() + 5 * 60_000, Date.now()]
+  );
 
   const sent = await sendSmsCode(phone, code);
   if (!sent) return { ok: false, error: "验证码发送失败，请稍后重试" };
@@ -53,12 +55,11 @@ export async function createTask(formData: FormData) {
     redirect("/tasks/new?error=1");
   }
 
-  const info = db
-    .prepare(
-      `INSERT INTO tasks (title, description, reward_amount, reward_currency, deadline, author_login)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .run(title, description, amount, currency, deadline, session.user.login);
+  const info = await dbRun(
+    `INSERT INTO tasks (title, description, reward_amount, reward_currency, deadline, author_login)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [title, description, amount, currency, deadline, session.user.login]
+  );
 
   revalidatePath("/");
   redirect(`/tasks/${info.lastInsertRowid}`);
@@ -69,11 +70,12 @@ export async function applyTask(taskId: number, formData: FormData) {
   if (!session?.user?.login) redirect("/login");
 
   const message = String(formData.get("message") ?? "").trim();
-  db.prepare(
+  await dbRun(
     `INSERT INTO applications (task_id, applicant_login, message)
      VALUES (?, ?, ?)
-     ON CONFLICT(task_id, applicant_login) DO UPDATE SET message=excluded.message, status='pending'`
-  ).run(taskId, session.user.login, message);
+     ON CONFLICT(task_id, applicant_login) DO UPDATE SET message=excluded.message, status='pending'`,
+    [taskId, session.user.login, message]
+  );
 
   revalidatePath(`/tasks/${taskId}`);
 }
@@ -82,18 +84,19 @@ export async function acceptApplication(taskId: number, applicantLogin: string) 
   const session = await auth();
   if (!session?.user?.login) redirect("/login");
 
-  const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId) as
-    | { author_login: string }
-    | undefined;
+  const task = await dbGet<{ author_login: string }>("SELECT * FROM tasks WHERE id = ?", [
+    taskId,
+  ]);
   if (!task || task.author_login !== session.user.login) return;
 
-  db.prepare(
-    `UPDATE applications SET status = CASE WHEN applicant_login = ? THEN 'accepted' ELSE 'rejected' END WHERE task_id = ?`
-  ).run(applicantLogin, taskId);
-  db.prepare("UPDATE tasks SET status = 'in_progress', accepted_login = ? WHERE id = ?").run(
-    applicantLogin,
-    taskId
+  await dbRun(
+    `UPDATE applications SET status = CASE WHEN applicant_login = ? THEN 'accepted' ELSE 'rejected' END WHERE task_id = ?`,
+    [applicantLogin, taskId]
   );
+  await dbRun("UPDATE tasks SET status = 'in_progress', accepted_login = ? WHERE id = ?", [
+    applicantLogin,
+    taskId,
+  ]);
 
   revalidatePath(`/tasks/${taskId}`);
   revalidatePath("/");
@@ -104,12 +107,12 @@ export async function setTaskStatus(taskId: number, status: string) {
   if (!session?.user?.login) redirect("/login");
   if (!["open", "in_progress", "completed", "closed"].includes(status)) return;
 
-  const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId) as
-    | { author_login: string }
-    | undefined;
+  const task = await dbGet<{ author_login: string }>("SELECT * FROM tasks WHERE id = ?", [
+    taskId,
+  ]);
   if (!task || task.author_login !== session.user.login) return;
 
-  db.prepare("UPDATE tasks SET status = ? WHERE id = ?").run(status, taskId);
+  await dbRun("UPDATE tasks SET status = ? WHERE id = ?", [status, taskId]);
   revalidatePath(`/tasks/${taskId}`);
   revalidatePath("/");
 }

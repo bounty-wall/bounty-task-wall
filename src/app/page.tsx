@@ -1,5 +1,5 @@
 import Link from "next/link";
-import db from "@/lib/db";
+import { dbAll, dbGet } from "@/lib/db";
 import { type Task } from "@/lib/format";
 import TaskCard from "@/components/TaskCard";
 
@@ -16,22 +16,21 @@ export default async function Home({
       active === "open" || active === "in_progress" || active === "completed"
         ? "WHERE t.status = ?"
         : "";
-    const tasks = db
-      .prepare(
-        `SELECT t.*, u.avatar_url FROM tasks t
-         LEFT JOIN users u ON u.login = t.author_login
-         ${where}
-         ORDER BY t.created_at DESC LIMIT 100`
-      )
-      .all(...(where ? [active] : [])) as Task[];
+    const tasks = await dbAll<Task>(
+      `SELECT t.*, u.avatar_url,
+              (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id AND a.status != 'rejected') AS applicants
+       FROM tasks t
+       LEFT JOIN users u ON u.login = t.author_login
+       ${where}
+       ORDER BY t.created_at DESC LIMIT 100`,
+      where ? [active] : []
+    );
 
-    const counts = db
-      .prepare(
-        `SELECT (SELECT COUNT(*) FROM tasks) total,
-                (SELECT COUNT(*) FROM tasks WHERE status='open') open,
-                (SELECT COALESCE(SUM(reward_amount),0) FROM tasks WHERE status!='closed') pool`
-      )
-      .get() as { total: number; open: number; pool: number };
+    const counts = (await dbGet<{ total: number; open: number; pool: number }>(
+      `SELECT (SELECT COUNT(*) FROM tasks) total,
+              (SELECT COUNT(*) FROM tasks WHERE status='open') open,
+              (SELECT COALESCE(SUM(reward_amount),0) FROM tasks WHERE status!='closed') pool`
+    ))!;
 
     const tabs = [
       { key: "all", label: "全部" },
@@ -101,12 +100,9 @@ export default async function Home({
           </div>
         ) : (
           <div className="grid gap-4">
-            {tasks.map((task) => {
-              const n = db
-                .prepare("SELECT COUNT(*) c FROM applications WHERE task_id = ? AND status != 'rejected'")
-                .get(task.id) as { c: number };
-              return <TaskCard key={task.id} task={task} applicants={n.c} />;
-            })}
+            {tasks.map((task) => (
+              <TaskCard key={task.id} task={task} applicants={task.applicants ?? 0} />
+            ))}
           </div>
         )}
       </div>
