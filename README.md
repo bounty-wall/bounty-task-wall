@@ -2,6 +2,10 @@
 
 一个公共任务发布平台：网友用 **GitHub 账号一键登录** 或 **手机号验证码登录**，即可发布任务、写清细节和奖金，其他人报名认领。
 
+**🌐 在线体验：<https://37pad7eelfcjv2x5gc4.traesite.cn>**
+
+**🤝 本项目开源共建中**，欢迎提 PR，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 功能特性
 
 - 🔐 **双登录方式**
@@ -16,7 +20,7 @@
 
 - [Next.js 16](https://nextjs.org)（App Router + Server Actions）
 - [Auth.js v5](https://authjs.dev)（GitHub + Credentials 双 Provider，JWT 会话）
-- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)（本地 SQLite 存储）
+- [sql.js](https://github.com/sql-js/sql.js)（WASM SQLite，零原生依赖，任何受限运行时可跑；数据落盘文件，实例销毁前保留，迁移云数据库是 roadmap 第一项）
 - [Tailwind CSS 4](https://tailwindcss.com)
 
 ## 本地运行
