@@ -2,10 +2,11 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
-const dataDir = path.join(process.cwd(), "data");
-fs.mkdirSync(dataDir, { recursive: true });
+// 默认存本地 ./data；部署环境包目录只读，通过 DB_PATH 指向可写目录
+const dbPath = process.env.DB_PATH || path.join(process.cwd(), "data", "app.db");
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-const db = new Database(path.join(dataDir, "app.db"));
+const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");
 
 db.exec(`
