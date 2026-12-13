@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import DonateFloat from "@/components/DonateFloat";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500">
           悬赏任务墙 · 奖金结算由发布双方线下自行协商完成
         </footer>
+        <DonateFloat />
       </body>
     </html>
   );
